@@ -1,0 +1,20 @@
+{
+  "name": "shaker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A bidirectional sorting studio built around cocktail sort.",
+  "scripts": {
+    "dev": "tsx api/server.ts",
+    "build": "tsc",
+    "start": "node dist/api/server.js",
+    "test": "tsx --test tests/*.test.ts",
+    "analytics": "python3 services/analytics.py",
+    "bench": "java services/Benchmark.java"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

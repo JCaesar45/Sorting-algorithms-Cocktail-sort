@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shaker — Cocktail Sort, Made Visible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f1e9; --surface:#ece4d6; --ink:#2a0f1a; --muted:#6b5560;
+  --accent:#7a1f3d; --brass:#9a7326; --line:#d8cbb6; --on-accent:#fbf6ee;
+  --bar:#b9a98f; --cmp:#9a7326; --swp:#7a1f3d; --done:#3f6b4f;
+  --serif:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1a0b13; --surface:#26111c; --ink:#f3e9dc; --muted:#b3a0a8;
+    --accent:#d9b36a; --brass:#d9b36a; --line:#41212f; --on-accent:#1a0b13;
+    --bar:#5c3a49; --cmp:#d9b36a; --swp:#e0657f; --done:#7fbf95;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1a0b13; --surface:#26111c; --ink:#f3e9dc; --muted:#b3a0a8;
+  --accent:#d9b36a; --brass:#d9b36a; --line:#41212f; --on-accent:#1a0b13;
+  --bar:#5c3a49; --cmp:#d9b36a; --swp:#e0657f; --done:#7fbf95;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--sans);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0}
+.mark{font:700 1.5rem var(--serif);letter-spacing:.02em;text-decoration:none}
+.top nav{display:flex;gap:1.5rem;align-items:center;font-size:.95rem}
+.top nav a{text-decoration:none;color:var(--muted)}
+.top nav a:hover{color:var(--ink)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--on-accent);border:0;padding:.8rem 1.5rem;font-weight:600;letter-spacing:.01em;border-radius:2px;transition:transform .15s ease,opacity .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.hero{padding:3rem 0 4rem;text-align:left}
+.hero h1{font:500 clamp(2.6rem,7.5vw,5.8rem)/1.02 var(--serif);margin:0 0 1.25rem;max-width:14ch;letter-spacing:-.01em}
+.hero p.lede{max-width:52ch;color:var(--muted);font-size:1.2rem;margin:0 0 2.25rem}
+.stage{background:var(--surface);border:1px solid var(--line);padding:1.5rem;border-radius:4px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:clamp(200px,38vh,340px);padding-bottom:.25rem;border-bottom:1px solid var(--line)}
+.bars i{flex:1;background:var(--bar);min-width:2px;transition:background .12s}
+.bars i.c{background:var(--cmp)}
+.bars i.s{background:var(--swp)}
+.bars i.d{background:var(--done)}
+.controls{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:center;margin-top:1.25rem}
+.controls label{display:flex;gap:.6rem;align-items:center;font-size:.9rem;color:var(--muted)}
+.controls input[type=range]{accent-color:var(--accent);width:120px}
+.stats{display:flex;gap:2rem;margin-left:auto;font-variant-numeric:tabular-nums}
+.stats b{display:block;font:500 1.6rem var(--serif);color:var(--ink)}
+.stats span{font-size:.8rem;color:var(--muted)}
+section{padding:4.5rem 0}
+h2{font:500 clamp(1.9rem,4vw,3rem)/1.1 var(--serif);margin:0 0 1.5rem;max-width:20ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:3rem}
+.cols h3{font:600 1.1rem var(--sans);margin:0 0 .5rem}
+.cols p{margin:0;color:var(--muted)}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.25rem;align-items:stretch}
+.tier{border:1px solid var(--line);padding:2rem;display:flex;flex-direction:column;gap:1rem;background:var(--surface)}
+.tier.pick{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
+.tier h3{font:500 1.6rem var(--serif);margin:0}
+.price{font:500 2.4rem var(--serif)}
+.price small{font:400 .95rem var(--sans);color:var(--muted)}
+.tier ul{margin:0;padding-left:1.1rem;color:var(--muted);flex:1}
+.tree-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--surface);padding:1.5rem}
+pre{margin:0;font:400 .9rem/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}
+.cta{background:var(--surface);border-block:1px solid var(--line);text-align:center}
+.cta form{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;margin-top:1.5rem}
+.cta h2{margin-inline:auto}
+input[type=email]{font:inherit;padding:.8rem 1rem;min-width:min(320px,100%);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:2px}
+#msg{min-height:1.6rem;margin-top:1rem;color:var(--muted)}
+#msg.err{color:var(--swp)}
+footer{padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.curtain{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.curtain{animation:none}html{scroll-behavior:auto}.btn{transition:none}}
+@media (max-width:640px){.stats{margin-left:0;width:100%}.top nav a.hide{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="#top">Shaker</a>
+    <nav>
+      <a class="hide" href="#craft">Craft</a>
+      <a class="hide" href="#plans">Plans</a>
+      <a class="hide" href="#structure">Structure</a>
+      <button class="btn ghost" id="theme" type="button" aria-label="Switch colour theme">Theme</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero curtain">
+      <h1>Watch every swap earn its place.</h1>
+      <p class="lede">Shaker is a bidirectional sorting studio. It runs cocktail sort one comparison at a time, so you can see the largest value travel right and the smallest travel left.</p>
+
+      <div class="stage" role="region" aria-label="Cocktail sort visualizer">
+        <div class="bars" id="bars" aria-hidden="true"></div>
+        <div class="controls">
+          <button class="btn" id="run" type="button">Sort</button>
+          <button class="btn ghost" id="shuffle" type="button">Shuffle</button>
+          <label>Bars <input id="size" type="range" min="12" max="90" value="44"></label>
+          <label>Speed <input id="speed" type="range" min="1" max="100" value="70"></label>
+          <div class="stats" aria-live="polite">
+            <div><b id="sCmp">0</b><span>comparisons</span></div>
+            <div><b id="sSwp">0</b><span>swaps</span></div>
+            <div><b id="sPass">0</b><span>passes</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="craft">
+      <h2>One algorithm, two directions.</h2>
+      <div class="cols">
+        <div><h3>Forward sweep</h3><p>Adjacent pairs are compared left to right. Out-of-order pairs swap, which carries the largest remaining value to the end of the range.</p></div>
+        <div><h3>Backward sweep</h3><p>The same comparison runs right to left, carrying the smallest remaining value to the front. Both edges of the range then shrink.</p></div>
+        <div><h3>Early exit</h3><p>A sweep with no swaps means the array is sorted, so the loop stops. Nearly sorted data finishes in a few passes.</p></div>
+      </div>
+    </section>
+
+    <section id="plans">
+      <h2>Choose how you use Shaker.</h2>
+      <div class="tiers">
+        <div class="tier">
+          <h3>Studio</h3>
+          <div class="price">$0 <small>forever</small></div>
+          <ul><li>Live visualizer</li><li>Up to 90 bars</li><li>Step statistics</li></ul>
+          <button class="btn ghost" type="button" data-plan="Studio">Start free</button>
+        </div>
+        <div class="tier pick">
+          <h3>Atelier</h3>
+          <div class="price">$12 <small>per month</small></div>
+          <ul><li>Everything in Studio</li><li>Compare six sorting algorithms</li><li>Export runs as JSON</li></ul>
+          <button class="btn" type="button" data-plan="Atelier">Choose Atelier</button>
+        </div>
+        <div class="tier">
+          <h3>Maison</h3>
+          <div class="price">$49 <small>per month</small></div>
+          <ul><li>Everything in Atelier</li><li>Team workspaces</li><li>Embeddable player</li></ul>
+          <button class="btn ghost" type="button" data-plan="Maison">Choose Maison</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="structure">
+      <h2>Product structure.</h2>
+      <div class="tree-wrap"><pre>shaker/
+├── web/
+│   └── index.html        page, styles and scripts in one file
+├── api/
+│   ├── server.ts         HTTP routes for runs and plans
+│   └── sorter.ts         typed cocktail sort with step recording
+├── services/
+│   ├── analytics.py      aggregates comparison and swap counts
+│   └── Benchmark.java    times sorting variants on fixed inputs
+├── tests/
+│   └── cocktail.test.ts  verifies sorted output and stability
+└── README.md             setup, usage and contribution notes</pre></div>
+    </section>
+  </main>
+
+  <section class="cta" style="margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%)">
+    <h2>Get early access.</h2>
+    <form id="join" novalidate>
+      <input id="email" type="email" placeholder="you@company.com" aria-label="Email address" autocomplete="email">
+      <button class="btn" type="submit">Join the waitlist</button>
+    </form>
+    <div id="msg" role="status"></div>
+  </section>
+
+  <footer><span>© 2026 Shaker</span><span>Built for people who like to watch algorithms work.</span></footer>
+</div>
+
+<script>
+(function(){
+  var barsEl=document.getElementById("bars"),runBtn=document.getElementById("run"),shufBtn=document.getElementById("shuffle");
+  var sizeEl=document.getElementById("size"),speedEl=document.getElementById("speed");
+  var sCmp=document.getElementById("sCmp"),sSwp=document.getElementById("sSwp"),sPass=document.getElementById("sPass");
+  var data=[],nodes=[],running=false,token=0;
+
+  function build(){
+    token++;running=false;runBtn.textContent="Sort";
+    var n=+sizeEl.value;
+    data=[];for(var i=1;i<=n;i++)data.push(i);
+    shuffle(data);draw();resetStats();
+  }
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  }
+  function draw(){
+    barsEl.innerHTML="";nodes=[];
+    var max=data.length;
+    data.forEach(function(v){
+      var b=document.createElement("i");
+      b.style.height=(v/max*100)+"%";
+      barsEl.appendChild(b);nodes.push(b);
+    });
+  }
+  function setH(i){nodes[i].style.height=(data[i]/data.length*100)+"%";}
+  function resetStats(){sCmp.textContent=sSwp.textContent=sPass.textContent="0";}
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  function delay(){var s=+speedEl.value;return Math.max(0,Math.round(220*Math.pow(1-s/100,2.2)));}
+
+  function* cocktail(a){
+    var start=0,end=a.length-1,swapped=true,t;
+    while(swapped){
+      swapped=false;
+      for(var i=start;i<end;i++){
+        yield {k:"cmp",i:i,j:i+1};
+        if(a[i]>a[i+1]){t=a[i];a[i]=a[i+1];a[i+1]=t;swapped=true;yield {k:"swp",i:i,j:i+1};}
+      }
+      yield {k:"done",i:end};
+      if(!swapped)break;
+      end--;swapped=false;
+      for(var j=end-1;j>=start;j--){
+        yield {k:"cmp",i:j,j:j+1};
+        if(a[j]>a[j+1]){t=a[j];a[j]=a[j+1];a[j+1]=t;swapped=true;yield {k:"swp",i:j,j:j+1};}
+      }
+      yield {k:"done",i:start};
+      start++;
+      yield {k:"pass"};
+    }
+    yield {k:"all"};
+  }
+
+  async function run(){
+    if(running){token++;running=false;runBtn.textContent="Sort";return;}
+    running=true;runBtn.textContent="Stop";
+    var my=++token,cmp=0,swp=0,pass=0;
+    nodes.forEach(function(n){n.className="";});
+    var step,gen=cocktail(data),prev=[];
+    while(!(step=gen.next()).done){
+      if(my!==token)return;
+      var s=step.value;
+      prev.forEach(function(i){if(nodes[i]&&nodes[i].className!=="d")nodes[i].className="";});
+      prev=[];
+      if(s.k==="cmp"){cmp++;nodes[s.i].className="c";nodes[s.j].className="c";prev=[s.i,s.j];sCmp.textContent=cmp;await sleep(delay());}
+      else if(s.k==="swp"){swp++;setH(s.i);setH(s.j);nodes[s.i].className="s";nodes[s.j].className="s";prev=[s.i,s.j];sSwp.textContent=swp;await sleep(delay());}
+      else if(s.k==="done"){nodes[s.i].className="d";pass++;sPass.textContent=pass;}
+      else if(s.k==="all"){nodes.forEach(function(n){n.className="d";});}
+    }
+    if(my===token){running=false;runBtn.textContent="Sort";}
+  }
+
+  runBtn.addEventListener("click",run);
+  shufBtn.addEventListener("click",build);
+  sizeEl.addEventListener("input",build);
+
+  var themeBtn=document.getElementById("theme"),root=document.documentElement;
+  themeBtn.addEventListener("click",function(){
+    var dark=root.getAttribute("data-theme")==="dark"||(root.getAttribute("data-theme")===null&&matchMedia("(prefers-color-scheme: dark)").matches);
+    root.setAttribute("data-theme",dark?"light":"dark");
+  });
+
+  var msg=document.getElementById("msg"),email=document.getElementById("email");
+  function say(t,bad){msg.textContent=t;msg.className=bad?"err":"";}
+  document.getElementById("join").addEventListener("submit",function(e){
+    e.preventDefault();
+    var v=email.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){say("Enter a valid email address, such as you@company.com.",true);email.focus();return;}
+    say("You’re on the list. We’ll write to "+v+" when early access opens.",false);
+    email.value="";
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-plan]"),function(b){
+    b.addEventListener("click",function(){
+      say(b.getAttribute("data-plan")+" selected. Add your email to reserve it.",false);
+      document.getElementById("join").scrollIntoView({behavior:"smooth",block:"center"});
+      email.focus({preventScroll:true});
+    });
+  });
+
+  build();
+})();
+</script>
+</body>
+</html>
